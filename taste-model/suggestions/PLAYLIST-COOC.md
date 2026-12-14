@@ -40,11 +40,11 @@ Zero scores (uncovered songs) tie and rank mid-table, so the below-chance AUC co
 Even where there is coverage, the score is at or below chance.
 
 ## Backtest at 2026-11-20 (16 targets of BACKTEST-2)
-Seeds = loved before the cutoff that appear in the graph; pool = songs co-occurring with a seed in at least one playlist, minus anything played before the cutoff.
+Seeds = 1,073 loved before the cutoff that appear in the graph; pool = songs co-occurring with a seed in at least one playlist, minus anything played before the cutoff.
 | method | top 500 | top 2,000 | in pool | pool size |
 |---|---|---|---|---|
-| NPMI | 0/16 | 0/16 | 4/16 | see `.cache/dzpl/eval.json` |
-| count | 0/16 | 0/16 | 4/16 | same |
+| NPMI | 0/16 | 0/16 | 4/16 | 29,757 |
+| count | 0/16 | 0/16 | 4/16 | 29,757 |
 Ranks in pool (NPMI): We Used To Wait (Arcade Fire) 2,167; Save Me (Embrace) 4,645; Hold On (Sons of the East) 15,896; New Country (Racing Glaciers) 22,142; the other 12 not in the pool. Targets were not queried, so the pool is not tuned to them.
 
 ## Caveats

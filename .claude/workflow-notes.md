@@ -1,6 +1,7 @@
 # PROJECT PRINCIPLE (owner, top priority; every brief must carry it)
 - Taste is song-level, not artist-level. Which artist made a song means little. Candidate finding and scoring must work per song (song sound, song-to-song "listeners who loved X also loved Y"), never rank artists. Artist-level features/pools are allowed only as a minor input and must never decide a list (2026-12-14: rounds 2-4 drifted into artist pools and artist-play rankers; the owner called this going against what the project is for).
 - Before each new step, re-check it against this principle; chasing whichever metric moved is not a reason to break it.
+- Never replace an existing method without a head-to-head test on the same evaluation. The song-level audio scorer (avg21_dev) was dropped for artist rankers in Dec 2026 rounds without ever being compared; every new scorer must be compared against it (and their combination) on the same held-out set.
 
 # Notes for Workflow 3 brief (approved by user)
 - Builder brief: mandatory null control, paired delta vs pool_artist_siblings and artist_recent, held-out dev slice (tune on early folds, report late); --fast for all iteration, full runs only for final scores.

@@ -42,7 +42,7 @@ def hit_table():
     return hits, meta
 def chosen(hits, meta):
     ok = [i for i in hits if 2 <= meta[i][0] <= 300]
-    ok.sort(key=lambda i: (-len(hits[i]), meta[i][0])); return ok[:CAP], len(ok)
+    ok.sort(key=lambda i: (-len(hits[i]), meta[i][0] < 10, meta[i][0])); return ok[:CAP], len(ok)
 if __name__ == "__main__":
     qs = queries(); unc = sum(not os.path.exists(path(surl(q))) for q in qs)
     print(f"stage1 queries {len(qs)}, uncached {unc}, est min {unc*MIN_GAP/60:.1f}")

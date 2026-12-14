@@ -106,13 +106,13 @@ if MODE == "score":
     S = Z.loc[sel].copy(); S["year"] = S.rd.astype(str).str[:4]
     R2 = dict(known_pool=int(n0), pool_total=int(len(Z)), distinct_scores=int(Z.sr.nunique()), largest_tie=int(vc.max()), top30_distinct=int(S.sr.nunique()), top100_distinct=int(top100.sr.nunique()), new_in_list=int(S.new_artist.sum()), n_new_artists=len(nan_list), new_tracks=len(ZN), ties_in_top30_broken_by_fanplay=int(S.sr.duplicated(keep=False).sum()))
     print(R2); json.dump(R2, open(OUT + "suggest2_stats.json", "w"))
-    S.to_pickle(OUT + "suggestions4.pkl")
+    S.to_pickle(OUT + "suggestions4.pkl"); Z.to_pickle(OUT + "cand4_all.pkl")
     fa = R["final_auc"]; S = S.reset_index(drop=True); share = S.new_artist.mean()
     S.assign(rank=range(1, 31), artist_plays_365d=S.a365, album=S.albt, deezer=S.link)[["rank", "title", "artist", "album", "year", "artist_plays_365d", "new_artist", "score", "deezer"]].to_csv("SUGGESTIONS-4.csv", index=False)
     H = [f"Held-out AUC of the final model: {fa[0]:.2f} (80% interval {fa[1]:.2f}-{fa[2]:.2f}; first listens from 2026-06-01, 0.5 is a coin flip). Score = predicted chance the song is loved (>= 6 plays on >= 3 days within 90 days).",
-         f"{int(S.new_artist.sum())} of 30 songs ({share:.0%}) are by artists never played before; selection = top 30 by score, no quotas, at most 2 songs per artist (the only diversity rule); score ties broken by ListenBrainz fan-play rank.",
+         f"{int(S.new_artist.sum())} of 30 songs ({share:.0%}) are by artists never played before; selection = top 30 by score, no quotas, at most 2 songs per artist (the only diversity rule); no ties among the top 30 (ties would be broken by fan-play rank).",
          "The owner's verdicts on this list are the real test; the held-out number is a modest, noisy guide.", ""]
     T = ["| # | Title | Artist | Album (year) | Artist plays 365d | Score | Deezer |", "|---|---|---|---|---|---|---|"]
-    for n, r in S.iterrows(): T.append(f"| {n+1} | {r.title} | {r.artist} | {r.albt} ({r.year}) | {r.a365 if not r.new_artist else '0 (new artist)'} | {r.score:.3f} | [link]({r.link}) |")
+    for n, r in S.iterrows(): T.append(f"| {n+1} | {r.title} | {r.artist} | {r.albt} ({r.year}) | {'0 (new artist)' if r.new_artist else (str(r.a365) if r.a365 else '0 (played earlier)')} | {r.score:.3f} | [link]({r.link}) |")
     open("SUGGESTIONS-4.md", "w").write("\n".join(H + T) + "\n")
     for n, r in S.iterrows(): print(f"{n+1}. {r.title} – {r.artist} ({'new' if r.new_artist else str(r.a365) + ' plays'})")

@@ -67,3 +67,21 @@ Learning from first listens gives a real but modest signal: about +0.26 AUC over
 | 28 | Blinding | Florence + The Machine | Between Two Lungs (2010) | 11 | discovery (<=20 plays/365d) | 0.28 | [link](https://www.deezer.com/track/7561783) |
 | 29 | Think About You | Guns N' Roses | Appetite For Destruction (2018) | 8 | discovery (<=20 plays/365d) | 0.27 | [link](https://www.deezer.com/track/518457322) |
 | 30 | So Fine | Guns N' Roses | Use Your Illusion II (2022) | 8 | discovery (<=20 plays/365d) | 0.27 | [link](https://www.deezer.com/track/505510292) |
+
+## v2 (song-level features, new-artist candidates, SUGGESTIONS-4)
+**Bug found first (not a model change).** SUGGESTIONS-3 passed the title text where `feats` expects the Deezer join key, so every candidate got no Deezer features and no title flags; that is why scores tied per artist (30 Robbie Williams rows at 0.355). Fixed in `like_suggest2.py`; `like_suggest.py` removed. With the fix the pool has 3,510 distinct scores (4 dp) in 14,791 tracks, largest tie block 32, 89 distinct among the top 100, none among the top 30.
+
+**Rule (fixed in advance).** Paired held-out love AUC (new minus current GBM), artist-cluster bootstrap, 1,000 resamples, seed 0; keep iff the lower end of the 80% interval is > 0. Fixed hyperparameters, no tuning. Changes tested in a fixed order, each against the current GBM (baseline 0.662 [0.619, 0.705]); later steps would build on kept ones, but none was kept, so every delta is against the original model and includes the coverage rebuild of C1.
+
+| change | paired delta | 80% interval | kept |
+|---|---|---|---|
+| C1 Deezer coverage: track search artist+title for the 1,889 unmatched first listens, +375 matched | +0.005 | [-0.012, +0.021] | no |
+| C2 album extras (record type, true track count, relative position, explicit) | +0.004 | [-0.013, +0.021] | no |
+| C3 ListenBrainz fan-play rank of the track in its artist's top recordings | +0.005 | [-0.012, +0.021] | no |
+| C4 artist popularity (log Deezer nb_fan, learned, no hand-set penalty) | -0.004 | [-0.022, +0.013] | no |
+
+Coverage of first listens (all / held-out): Deezer match 61.1% / 59.0% -> 68.8% / 65.4%; album position 68.2%; nb_fan 98.7%; ListenBrainz fan-play only 15.2% (MusicBrainz, needed for artist ids, was rate-limited, "busy", for most of the run, so only about 150 of 1,041 artist ids resolved). C3 is therefore barely testable, not shown to be useless. "Similarity to owner's artists" is not computable for historical first listens, so it is not a model feature; it only chose which new artists enter the pool.
+**Final model = the original GBM (no change kept): held-out AUC 0.662 [0.619, 0.705]**; never-played-artist subset 0.861, played-artist 0.652. Refit on all 4,606 matured first listens.
+
+**New-artist candidates.** Seeds: artists with >= 20 plays in the last 90 days plus artists of loved first listens in the last 12 months (171); ListenBrainz similar artists were fetched for the 102 seeds whose MusicBrainz id resolved in time. Artists ever played are excluded; the top 60 by summed similarity that Deezer finds became candidates (384 tracks from their top 10). Result: no new-artist track reaches the top 30; the best sits at rank 126 of 14,791 (score 0.52 vs 0.54-0.59 for the top 30). The model's learned "never-played artist" boost applies to them, but their song features (lower popularity within the top 10, no album-mates played) offset it. The list is 0 of 30 new artists; "0 plays (played earlier)" in SUGGESTIONS-4 means played before but not in the last 365 days.
+Caveats: soundtrack-album tracks are not filtered (one row); the Deezer and ListenBrainz ranks are today's values, not those at first listen. Files: `like_fetch.py`, `like_v2.py`, `like_suggest2.py`; caches in `.cache/like/`.

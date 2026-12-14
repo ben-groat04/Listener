@@ -66,6 +66,7 @@ if __name__ == "__main__":
     R = {}; Xold = L.X.copy(); cov0 = float(Xold.has_dz.mean()); cov0h = float(Xold[Xold.t0 >= TRAIN_MAX].has_dz.mean())
     n_add = extend_P(); Xn = rebuild_X(); R["n_added_tracks"] = n_add
     R["coverage"] = dict(before_all=cov0, before_heldout=cov0h, after_all=float(Xn.has_dz.mean()), after_heldout=float(Xn[Xn.t0 >= TRAIN_MAX].has_dz.mean()))
+    R["coverage"].update({c + "_nonnull": float(Xn[c].notna().mean()) for c in ("lb_frac", "artfan", "pos_rel", "albtype")}); R["n_first"] = len(Xn); R["n_dz_new_matches"] = int((Xn.has_dz.sum() - Xold.has_dz.sum()))
     print(R["coverage"], flush=True)
     cur_X, cur_F = Xold, BASE_FEATS; keep = []
     STEPS = [("C1 Deezer coverage (search match)", [], None),

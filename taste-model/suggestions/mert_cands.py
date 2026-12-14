@@ -7,7 +7,7 @@ R = Path("/home/user/Listener/taste-model"); O = R / ".cache/suggest"
 part, nparts = int(sys.argv[1]), int(sys.argv[2])
 sp = importlib.util.spec_from_file_location("bm", str(R / "predictors/w3r1-content-audio/build_mert.py")); bm = importlib.util.module_from_spec(sp); sp.loader.exec_module(bm)
 torch.set_num_threads(2); NW = bm.NW
-df = pd.read_csv(O / "candidates.csv"); df = df[df.audio_ok].reset_index(drop=True)
+df = pd.read_csv(os.environ.get("CAND", str(O / "candidates.csv"))); df = df[df.audio_ok].reset_index(drop=True)
 df = df.iloc[part::nparts]
 d = O / "mert" / f"p{part}"; d.mkdir(parents=True, exist_ok=True)
 have = set()

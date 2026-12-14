@@ -88,7 +88,17 @@ def variant_d():
             cnt += 1
             for t in C.dz_artist_top(a["id"], 8): add(t, var, "lb-similar", v)
     print(var, "LB artists on deezer", cnt, "reqs", REQ[var], flush=True)
+def variant_e():
+    var = "e_deep_known"; VAR[0] = var; n = 0
+    l2 = pre[pre.t >= CUT - pd.Timedelta(days=730)].groupby("pa").size().sort_values(ascending=False).head(150)
+    for s in l2.index:
+        nm = names.get(s); a = find_artist(nm) if nm else None
+        if a:
+            n += 1
+            for t in C.dz_artist_top(a["id"], 50): add(t, var, "deep-top", 0)
+    print(var, "found", n, "reqs", REQ[var], flush=True)
 which = sys.argv[1:]
+if "e" in which: variant_e()
 if "a" in which: deezer_walk("a_track_artists", seeds_a())
 if "b" in which: deezer_walk("b_rising", seeds_b())
 if "c" in which: variant_c()

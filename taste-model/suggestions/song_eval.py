@@ -13,15 +13,23 @@ from bt_common import norm
 CD = S.CD; F = pd.read_pickle(CD + "firsts.pkl"); H = pd.read_pickle(CD + "heldout.pkl"); P = pd.read_pickle(CD + "plays_small.pkl")
 sk = data.song_key
 def key(artist, title): return (norm(artist), sk(S.clean(title)))
+import os
+A2 = "session_based_days_7500_session_300_contribution_5_threshold_15_limit_50_skip_30_top_n_listeners_1000"
+ALGOS = [S.ALGO, A2] if os.environ.get("UNION") else [S.ALGO]
 def sims(artist, title):
-    m = S.ACR.d.get(artist + "||" + S.clean(title)); return (m, S.SIM.d.get(S.ALGO + "|" + m) if m else None)
+    """-> (mbid, list of (neighbour mbid, score normalised to the list's top = 1, title, artist)); union over ALGOS"""
+    m = S.ACR.d.get(artist + "||" + S.clean(title)); out = []
+    if m:
+        for al in ALGOS:
+            s = S.SIM.d.get(al + "|" + m) or []
+            mx = max([x[1] for x in s] or [1]) or 1; out += [(x[0], x[1] / mx, x[2], x[3]) for x in s]
+    return (m or None, out or None)
 # ---- seeds
 SD = F[F.love == 1].copy(); rows = []
 for r in SD.itertuples():
     m, s = sims(r.artist, r.title)
     nb = []
-    if s:
-        mx = max(x[1] for x in s) or 1; nb = [(key(x[3], x[2]), x[1] / mx, x[0]) for x in s]
+    if s: nb = [(key(x[3], x[2]), x[1], x[0]) for x in s]
     rows.append((m, nb))
 SD["mbid"] = [x[0] or None for x in rows]; SD["nb"] = [x[1] for x in rows]; SD["key"] = [key(a, t) for a, t in zip(SD.artist, SD.title)]
 cov = dict(loved_seeds=len(SD), mapped=int(SD.mbid.notna().sum()), with_sims=int((SD.nb.map(len) > 0).sum()), mean_nb=float(SD.nb.map(len)[SD.nb.map(len) > 0].mean()))
@@ -38,10 +46,10 @@ for r in H.itertuples():
         if kk == ck: continue
         best = max([x[1] for x in nbs if x[0] == ck], default=0.0); fv += wi * best
     if cs:
-        mx = max(x[1] for x in cs) or 1; seedw = {kk: wi for kk, wi in zip(s.key, w)}; got = {}
+        seedw = {kk: wi for kk, wi in zip(s.key, w)}; got = {}
         for x in cs:
             k2 = key(x[3], x[2])
-            if k2 in seedw and k2 != ck: got[k2] = max(got.get(k2, 0), x[1] / mx)
+            if k2 in seedw and k2 != ck: got[k2] = max(got.get(k2, 0), x[1])
         rvv = sum(seedw[k2] * v for k2, v in got.items())
     fw.append(fv); rv.append(rvv)
 H["fwd"] = fw; H["rev"] = rv; H["sim"] = H.fwd + H.rev; H["mapped"] = mapped
@@ -71,4 +79,4 @@ bt = dict(seeds=len(s), pool=len(R), targets={})
 for k, t in tkeys.items(): bt["targets"][t + " | " + k[0]] = rank.get(k)
 bt["top500"] = sum(1 for v in bt["targets"].values() if v and v <= 500); bt["top2000"] = sum(1 for v in bt["targets"].values() if v and v <= 2000); bt["in_pool"] = sum(1 for v in bt["targets"].values() if v)
 print(bt); out["backtest"] = bt
-json.dump(out, open(CD + "eval.json", "w"), indent=1, default=float)
+json.dump(out, open(CD + ("eval_union.json" if os.environ.get("UNION") else "eval.json"), "w"), indent=1, default=float)

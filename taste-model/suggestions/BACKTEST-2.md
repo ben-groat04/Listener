@@ -50,19 +50,19 @@ Targets found per cutoff: 9, 8, 14, 5 (36 total). Hits in top 30 / top 100 / top
 | deezer_rank | 0 | 0 | 0 | 61 / 67 / 70 / 48 |
 | artist_total | 0 | 1 | 1 | 18 / 37 / 31 / 16 |
 | artist_365 | 0 | 1 | 2 | 5 / 16 / 14 / 15 |
-| artist_90 | 1 | 3 | 6 | 3.6 / 26 / 12.5 / 14.6 |
+| artist_90 | 1 | 2 | 6 | 3.6 / 26 / 12.5 / 14.6 |
 | recent_release | 0 | 2 | 8 | 64 / 24 / 55 / 92 |
 | a365 + rank | 1 | 1 | 1 | 13 / 37 / 24 / 16 |
 | a90 + a365 + rank | 1 | 1 | 2 | 5.6 / 37 / 17 / 11.5 |
-| a365 + rank + new-release bonus | 4 | 6 | 8 | 16 / 39 / 6 / 11 |
+| a365 + rank + new-release bonus | 4 | 5 | 8 | 16 / 39 / 6 / 11 |
 | a365 + per-artist-pop | 0 | 1 | 5 | 12.5 / 8 / 12 / 4.4 |
 
-Best ranker (a365 + rank + new-release bonus): 4/111 eligible targets in the top 30 (3.6%), 6/111 in the top 100 (5.4%). Weights were set a priori, not tuned, and that is still too few to trust. Deezer popularity ranks targets worse than random: the owner plays album tracks, not hits.
+Best ranker (a365 + rank + new-release bonus): 4/111 eligible targets in the top 30 (3.6%), 5/111 in the top 100 (4.5%). Weights were set a priori, not tuned, and that is still too few to trust. Deezer popularity ranks targets worse than random: the owner plays album tracks, not hits.
 Artist-level plays order the artists well (the targets' artists sit in the top 5-15% of the pool) but cannot choose among each artist's ~40 tracks.
 
 ## Audio model
 Not run. The best cheap shortlist (top 10%, ~1,700 tracks) holds about 15 of the 36 found targets, so audio would have to place them in the top 100 of 1,700 (6%), which is the random rate, and round 1 (2/16) showed no such ability. About 2,500 clips (~1.5 h of MERT at 2.2 s/clip plus downloads) was judged not worth the usage.
 
 ## Verdict
-The pipeline does not work well enough. Recall is 32% of eligible targets and the best ranking puts about 5% of targets in the top 100. No SUGGESTIONS-2 list was produced.
+The pipeline does not work well enough. Recall is 32% of eligible targets and the best ranking puts about 4.5% of targets in the top 100. No SUGGESTIONS-2 list was produced.
 What would be needed: (1) a within-artist track ranker (the unsolved part: which of an artist's 40 unplayed tracks gets played), (2) new-artist discovery (35% of targets are by never-played artists, 4 of the 16 Nov targets are likely Smart Shuffle), (3) more targets, since 111 gives wide uncertainty.

@@ -87,7 +87,7 @@ if MODE == "lb":
     top = jl("lb_top.json", {}); sim = jl("lb_sim.json", {})
     def do_top(a, m):
         if str(a) not in top:
-            r = C.lb_top_recordings_for_artist(m); top[str(a)] = [(x["recording_name"], x["total_listen_count"]) for x in (r or [])]
+            r = http(f"https://api.listenbrainz.org/1/popularity/top-recordings-for-artist/{m}", tries=1); top[str(a)] = [(x["recording_name"], x["total_listen_count"]) for x in (r or [])]
     for rnd in range(40):
         mbd = jl("mbid.json", {}); left = 0
         for a in SEEDS:

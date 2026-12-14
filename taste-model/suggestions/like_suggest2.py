@@ -46,7 +46,7 @@ if MODE == "fetch":
                 x = http(f"https://api.deezer.com/album/{t['alb']}")
                 if x: alb[str(t["alb"])] = dict(rd=x.get("release_date"), rt=x.get("record_type"), n=x.get("nb_tracks"), tr=[(q["id"], q.get("explicit_lyrics"), q.get("rank")) for q in (x.get("tracks") or {}).get("data", [])])
         if v["mbid"] and ("new|" + k) not in lbt:
-            r = C.lb_top_recordings_for_artist(v["mbid"]); lbt["new|" + k] = [(x["recording_name"], x["total_listen_count"]) for x in (r or [])]
+            r = http(f"https://api.listenbrainz.org/1/popularity/top-recordings-for-artist/{v['mbid']}", tries=1); lbt["new|" + k] = [(x["recording_name"], x["total_listen_count"]) for x in (r or [])]
         n += 1; js("dz_albums.json", alb); js("lb_top.json", lbt)
     print("fetched new artists", n)
 if MODE == "score":
